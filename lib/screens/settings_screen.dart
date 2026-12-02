@@ -8,42 +8,6 @@ import '../providers/dice_provider.dart';
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
-  Future<void> _confirmResetSeed(
-    BuildContext context,
-    DiceProvider provider,
-  ) async {
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Reset Data Tempat Bawaan?'),
-        content: const Text(
-          'Daftar tempat saat ini akan diganti kembali ke 6 data contoh bawaan aplikasi.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Batal'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Reset Data'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed == true) {
-      await provider.resetToDefaultSpots();
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('6 data tempat makan bawaan berhasil dipulihkan.'),
-          backgroundColor: AppTheme.primaryBlue,
-        ),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -58,63 +22,28 @@ class SettingsScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              Container(
-                decoration: BoxDecoration(
-                  color: AppTheme.pureWhite,
+              Material(
+                color: AppTheme.pureWhite,
+                clipBehavior: Clip.antiAlias,
+                shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppTheme.blueOpacity18),
+                  side: const BorderSide(color: AppTheme.blueOpacity18),
                 ),
-                child: Column(
-                  children: [
-                    SwitchListTile(
-                      title: const Text(
-                        'Getaran Haptic (Haptic Feedback)',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: AppTheme.deepNavy,
-                        ),
-                      ),
-                      subtitle: const Text(
-                        'Aktifkan getaran fisik saat roda pengacak berputar',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: AppTheme.mutedSlate,
-                        ),
-                      ),
-                      activeThumbColor: AppTheme.primaryBlue,
-                      value: provider.isHapticEnabled,
-                      onChanged: provider.toggleHaptic,
+                child: SwitchListTile(
+                  title: const Text(
+                    'Getaran Haptic (Haptic Feedback)',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.deepNavy,
                     ),
-                    const Divider(height: 1, color: AppTheme.blueOpacity18),
-                    ListTile(
-                      leading: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: AppTheme.blueOpacity8,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: const Icon(
-                          Icons.restore_rounded,
-                          color: AppTheme.primaryBlue,
-                        ),
-                      ),
-                      title: const Text(
-                        'Pulihkan Data Tempat Bawaan',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: AppTheme.deepNavy,
-                        ),
-                      ),
-                      subtitle: const Text(
-                        'Kembalikan 6 tempat makan contoh ke database lokal',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: AppTheme.mutedSlate,
-                        ),
-                      ),
-                      onTap: () => _confirmResetSeed(context, provider),
-                    ),
-                  ],
+                  ),
+                  subtitle: const Text(
+                    'Aktifkan getaran fisik saat roda pengacak berputar',
+                    style: TextStyle(fontSize: 13, color: AppTheme.mutedSlate),
+                  ),
+                  activeThumbColor: AppTheme.primaryBlue,
+                  value: provider.isHapticEnabled,
+                  onChanged: provider.toggleHaptic,
                 ),
               ),
               const SizedBox(height: 16),

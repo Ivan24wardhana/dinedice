@@ -35,44 +35,44 @@ class AppConstants {
   ];
 
   // Daftar Tingkat Harga
-  static const priceTiers = [r'$', r'$$', r'$$$'];
+  static const priceTiers = ['< 20rb', '20-50rb', '> 50rb'];
 
   // Data Awal (Seed Data) saat database pertama kali dibuat
   static const initialSeedSpots = [
     {
       colName: 'Warung Makan Bu Ida',
       colCategory: 'Makan Berat',
-      colPriceTier: r'$',
+      colPriceTier: '< 20rb',
       colNotes: 'Lauk rumahan komplit, porsi mengenyangkan',
     },
     {
       colName: 'Warmindo Power Rangers',
       colCategory: 'Mie / Tanggal Tua',
-      colPriceTier: r'$',
+      colPriceTier: '< 20rb',
       colNotes: 'Magelangan spesial dan es teh jumbo penyelamat akhir bulan',
     },
     {
       colName: 'Toleransi Kopi Banyuraden',
       colCategory: 'Kopi & Nongkrong',
-      colPriceTier: r'$$',
+      colPriceTier: '20-50rb',
       colNotes: 'Suasana tenang, cocok buat nugas atau diskusi proyek',
     },
     {
       colName: 'Ayam Geprek Sambal Korek',
       colCategory: 'Makan Berat',
-      colPriceTier: r'$',
+      colPriceTier: '< 20rb',
       colNotes: 'Bisa ambil nasi sepuasnya, level pedas fleksibel',
     },
     {
       colName: 'Burjo Borneo 24 Jam',
       colCategory: 'Mie / Tanggal Tua',
-      colPriceTier: r'$',
+      colPriceTier: '< 20rb',
       colNotes: 'Buka 24 jam, andalan saat lembur ngoding malam',
     },
     {
       colName: 'Kopi Tuku & Roti Bakar',
       colCategory: 'Camilan',
-      colPriceTier: r'$$',
+      colPriceTier: '20-50rb',
       colNotes: 'Kopi susu gula aren dan roti bakar cokelat keju',
     },
   ];

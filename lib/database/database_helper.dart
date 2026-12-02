@@ -105,12 +105,6 @@ class DatabaseHelper {
     );
   }
 
-  Future<void> resetToDefaultSpots() async {
-    final Database db = await database;
-    await db.delete(AppConstants.tableSpots);
-    await _seedInitialSpots(db);
-  }
-
   // ==================== OPERASI CRUD HISTORY ====================
 
   Future<int> insertHistory(HistoryModel history) async {

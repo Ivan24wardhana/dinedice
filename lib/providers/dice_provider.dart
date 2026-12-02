@@ -95,6 +95,8 @@ class DiceProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  // ==================== LOGIKA GACHA & ANTI-DUPLIKAT ====================
+
   void selectCategory(String category) {
     if (_selectedCategory == category) return;
     _selectedCategory = category;
@@ -201,14 +203,6 @@ class DiceProvider extends ChangeNotifier {
   Future<void> restoreSpot(SpotModel spot) async {
     await _dbHelper.insertSpot(spot);
     _spots = await _dbHelper.getAllSpots();
-    notifyListeners();
-  }
-
-  Future<void> resetToDefaultSpots() async {
-    await _dbHelper.resetToDefaultSpots();
-    _spots = await _dbHelper.getAllSpots();
-    _currentWinner = null;
-    _lastPickedId = null;
     notifyListeners();
   }
 

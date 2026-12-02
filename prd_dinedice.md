@@ -5,7 +5,7 @@
 * **Deskripsi Produk:** Aplikasi mobile Android berbasis *offline-first* untuk mengatasi keraguan memilih tempat makan (*decision fatigue*) melalui pengacakan interaktif (*gamified gacha*) dari daftar lokasi yang dikurasi sendiri oleh pengguna.
 * **Direktori Proyek Lokal:** `D:\Project Biliioner\dinedice` (Folder induk proyek: `dinedice`)
 * **Repositori GitHub:** `https://github.com/Ivan24wardhana/dinedice`
-* **Perangkat Uji Fisik:** Vivo T1 (Android / Funtouch OS via kabel USB)
+* **Perangkat Uji Fisik:** Vivo T1 (Model `V2157` / Android 14 via kabel USB)
 * **Jalur Distribusi:** 100% Gratis melalui **GitHub Releases** (`app-release.apk`)
 
 | Lapisan Arsitektur | Teknologi | Peran dalam Sistem |
@@ -22,9 +22,9 @@
 
 Seluruh penulisan kode wajib mematuhi prinsip **Clean Code** berikut agar mudah dipelihara, bebas dari *dead code*, dan lolos pengujian statis:
 1. **Single Responsibility Principle (SRP):** Setiap file hanya memegang satu tanggung jawab spesifik. Widget UI dilarang menulis *query* SQL secara langsung; seluruh akses database wajib melewati `DatabaseHelper` dan dikelola oleh `DiceProvider`.
-2. **Zero Magic Strings & Numbers:** Seluruh nama tabel, kolom database, daftar kategori, daftar tingkat harga, dan kode warna disimpan terpusat di dalam folder `lib/core/`.
+2. **Zero Magic Strings & Numbers:** Seluruh nama tabel, kolom database, daftar kategori, daftar rentang harga (`< 20rb`, `20-50rb`, `> 50rb`), dan kode warna disimpan terpusat di dalam folder `lib/core/`.
 3. **Strict Typing & Immutability:** Seluruh properti pada class model (`SpotModel`, `HistoryModel`) menggunakan `final`, tipe data eksplisit, serta metode konversi `toMap()` dan `fromMap()`.
-4. **Zero Unused Imports & Files:** Tidak boleh ada satu pun file, folder, variabel, atau *import* yang menganggur.
+4. **Zero Unused Imports & Files:** Tidak boleh ada satu pun file, folder, variabel, metode, atau *import* yang menganggur.
 
 ### Quality Gate Sebelum `git push` (Wajib di Setiap Fase)
 Sebelum melakukan *commit* dan *push* ke GitHub pada akhir setiap fase, jalankan perintah verifikasi berikut di terminal VS Code hingga **0 error dan 0 warning**:
@@ -61,22 +61,22 @@ Aplikasi menggunakan komponen **`NavigationBar` (Material 3)** di bagian bawah l
 
 | Tab | Label & Ikon | Layar (`Screen`) | Rincian Isi Konten & Fitur Layar |
 | :--- | :--- | :--- | :--- |
-| **Tab 1** | **Gacha**<br>(`Icons.casino_rounded`) | `home_screen.dart` | • **Filter Kategori:** Deretan horizontal `ChoiceChip` (*Semua, Makan Berat, Kopi & Nongkrong, Mie / Tanggal Tua*).<br>• **Arena Pengacak:** Kartu utama di tengah layar dengan 3 status: *Idle* (siap acak), *Spinning* (animasi teks berputar cepat 2 detik + getaran `HapticFeedback`), dan *Winner* (kartu biru gradient menampilkan nama tempat, kategori, harga, dan catatan menu).<br>• **Tombol Aksi:** Tombol biru solid **"ACAK TEMPAT!"**, serta tombol **"Acak Ulang"** dan **"Gas Ke Sini!"** (menyimpan pilihan ke tab Riwayat). |
-| **Tab 2** | **Tempat**<br>(`Icons.storefront_rounded`) | `spots_screen.dart` | • **Search Bar:** Kolom pencarian nama tempat atau menu secara *real-time*.<br>• **Daftar Kurasi (`ListView.builder`):** Kartu putih ber-border biru *opacity* 18% yang memuat ikon kategori, nama tempat, tier harga (`$`, `$$`, `$$$`), dan catatan singkat.<br>• **Aksi CRUD:** Tombol `+` (`FloatingActionButton`) memunculkan `spot_form_modal.dart` untuk tambah data; ketuk kartu untuk edit data; geser kartu ke kiri (`Dismissible`) untuk hapus data disertai tombol *Undo*. |
+| **Tab 1** | **Gacha**<br>(`Icons.casino_rounded`) | `home_screen.dart` | • **Filter Kategori:** Deretan horizontal `ChoiceChip` (*Semua, Makan Berat, Kopi & Nongkrong, Mie / Tanggal Tua, Camilan*).<br>• **Arena Pengacak:** Kartu utama di tengah layar dengan 3 status: *Idle* (siap acak), *Spinning* (animasi teks berputar cepat 2 detik + getaran `HapticFeedback`), dan *Winner* (kartu biru gradient menampilkan nama tempat, kategori, rentang harga, dan catatan menu).<br>• **Tombol Aksi:** Tombol biru solid **"ACAK TEMPAT!"**, serta tombol **"Acak Ulang"** dan **"Gas Ke Sini!"** (menyimpan pilihan ke tab Riwayat). |
+| **Tab 2** | **Tempat**<br>(`Icons.storefront_rounded`) | `spots_screen.dart` | • **Search Bar:** Kolom pencarian nama tempat atau menu secara *real-time*.<br>• **Daftar Kurasi (`ListView.separated`):** Kartu putih ber-border biru *opacity* 18% yang memuat ikon kategori, nama tempat, rentang harga (`< 20rb`, `20-50rb`, `> 50rb`), dan catatan singkat.<br>• **Aksi CRUD:** Tombol `+` (`FloatingActionButton`) memunculkan `spot_form_modal.dart` untuk tambah data; ketuk kartu untuk edit data; geser kartu ke kiri (`Dismissible`) untuk hapus data disertai tombol *Urungkan (Undo)*. |
 | **Tab 3** | **Riwayat**<br>(`Icons.history_rounded`) | `history_screen.dart` | • **Kartu Statistik:** Menampilkan metrik jumlah total pengacakan dan nama tempat yang paling sering terpilih.<br>• **Log Kronologis:** Daftar urutan tempat yang dikonfirmasi melalui tombol *"Gas Ke Sini!"* beserta waktu pemilihan.<br>• **Tombol Reset Log:** Ikon hapus di *AppBar* dengan dialog konfirmasi untuk membersihkan seluruh riwayat. |
-| **Tab 4** | **Pengaturan**<br>(`Icons.tune_rounded`) | `settings_screen.dart` | • **Sakelar Haptic Feedback:** Mengaktifkan atau mematikan getaran fisik saat animasi pengacakan berjalan.<br>• **Reset Data Bawaan (*Seed Data*):** Tombol untuk memulihkan 6 data tempat makan contoh ke SQLite secara instan (sangat membantu saat demonstrasi presentasi).<br>• **Informasi Aplikasi:** Menampilkan versi rilis aplikasi, versi skema database SQLite, dan identitas pengembang. |
+| **Tab 4** | **Pengaturan**<br>(`Icons.tune_rounded`) | `settings_screen.dart` | • **Sakelar Haptic Feedback:** Mengaktifkan atau mematikan getaran fisik saat animasi pengacakan berjalan.<br>• **Informasi Aplikasi:** Menampilkan nama aplikasi, versi rilis aplikasi (`v1.0.0`), versi skema database SQLite (`dinedice.db` Schema v1), dan identitas pengembang. |
 
 ---
 
 ## 5. Skema Database SQLite & Migrasi Lokal
 
-Database disimpan secara lokal di perangkat Vivo T1 dengan nama `dinedice.db` (`version: 1`).
+Database disimpan secara lokal di memori internal perangkat Vivo T1 dengan nama `dinedice.db` (`version: 1`).
 
 1. **Tabel `spots`:**
    * `id` (`INTEGER PRIMARY KEY AUTOINCREMENT`)
    * `name` (`TEXT NOT NULL`)
    * `category` (`TEXT NOT NULL`)
-   * `price_tier` (`TEXT NOT NULL`)
+   * `price_tier` (`TEXT NOT NULL`) — bernilai `< 20rb`, `20-50rb`, atau `> 50rb`
    * `notes` (`TEXT`)
 2. **Tabel `history`:**
    * `id` (`INTEGER PRIMARY KEY AUTOINCREMENT`)
@@ -84,9 +84,10 @@ Database disimpan secara lokal di perangkat Vivo T1 dengan nama `dinedice.db` (`
    * `category` (`TEXT NOT NULL`)
    * `picked_at` (`TEXT NOT NULL`)
 
-**Strategi Migrasi:**
+**Strategi Migrasi & Keamanan Data:**
 * **`onCreate`:** Mengeksekusi `CREATE TABLE` untuk `spots` dan `history` saat aplikasi pertama kali dijalankan, diikuti *batch insert* 6 data awal (*seed data*) dari `app_constants.dart` agar aplikasi langsung siap digunakan.
 * **`onUpgrade`:** Menangani perubahan struktur tabel berbasis nomor versi (`oldVersion < newVersion`) menggunakan perintah `ALTER TABLE` tanpa menghapus data pengguna yang sudah tersimpan.
+* **Proteksi Data Kurasi:** Tidak tersedia tombol penghapusan massal (*reset*) pada tabel `spots` sehingga seluruh tempat yang telah ditambahkan pengguna tersimpan permanen.
 
 ---
 
@@ -99,7 +100,7 @@ D:\Project Biliioner\dinedice\
 ├── lib/
 │   ├── core/
 │   │   ├── app_theme.dart          # Palet warna 60/30/10 & ThemeData Material 3
-│   │   └── app_constants.dart      # Nama DB, tabel, kategori, dan seed data awal
+│   │   └── app_constants.dart      # Nama DB, tabel, kategori, rentang harga, & seed data awal
 │   ├── models/
 │   │   ├── spot_model.dart         # Struktur data Spot & serialisasi SQLite
 │   │   └── history_model.dart      # Struktur data Riwayat & serialisasi SQLite
@@ -112,11 +113,11 @@ D:\Project Biliioner\dinedice\
 │   │   ├── home_screen.dart        # Tab 1: Arena Gacha & animasi pengacak
 │   │   ├── spots_screen.dart       # Tab 2: Daftar tempat, pencarian & hapus data
 │   │   ├── history_screen.dart     # Tab 3: Statistik & riwayat pilihan
-│   │   └── settings_screen.dart    # Tab 4: Pengaturan haptic & reset seed data
+│   │   └── settings_screen.dart    # Tab 4: Pengaturan haptic & informasi aplikasi
 │   ├── widgets/
 │   │   └── spot_form_modal.dart    # Bottom sheet form untuk tambah & edit Spot
-│   └── main.dart                   # Entry point aplikasi & injeksi MultiProvider
-├── pubspec.yaml                    # Konfigurasi package (sqflite, path, provider)
+│   └── main.dart                   # Entry point aplikasi & injeksi ChangeNotifierProvider
+├── pubspec.yaml                    # Konfigurasi package (sqflite, path, provider, material_ui)
 └── README.md                       # Dokumentasi teknis & tautan unduhan APK
 ```
 
@@ -125,17 +126,17 @@ D:\Project Biliioner\dinedice\
 | File | Di-import & Dipakai Oleh | Bukti Keterpakaian di Produksi |
 | :--- | :--- | :--- |
 | `main.dart` | Flutter Engine (Entry Point) | Menginisialisasi `ChangeNotifierProvider` (`DiceProvider`) dan memuat `AppTheme` serta `MainNavigation`. |
-| `core/app_theme.dart` | `main.dart`, `home_screen.dart`, `spots_screen.dart` | Menyediakan konstanta warna biru solid `#1D4ED8`, variasi *opacity*, dan tema global Material 3. |
-| `core/app_constants.dart` | `database_helper.dart`, `spot_form_modal.dart`, `home_screen.dart` | Menyediakan nama tabel SQLite, daftar kategori filter, tier harga, dan 6 data *seed* bawaan. |
-| `models/spot_model.dart` | `database_helper.dart`, `dice_provider.dart`, `spots_screen.dart`, `spot_form_modal.dart` | Menjadi tipe data utama objek tempat makan di seluruh lapisan database dan UI. |
+| `core/app_theme.dart` | `main.dart`, `home_screen.dart`, `spots_screen.dart`, `history_screen.dart`, `settings_screen.dart`, `spot_form_modal.dart` | Menyediakan konstanta warna biru solid `#1D4ED8`, variasi *opacity*, dan tema global Material 3. |
+| `core/app_constants.dart` | `main.dart`, `database_helper.dart`, `dice_provider.dart`, `home_screen.dart`, `settings_screen.dart`, `spot_form_modal.dart` | Menyediakan nama tabel SQLite, daftar kategori filter, rentang harga (`< 20rb`, `20-50rb`, `> 50rb`), dan 6 data *seed* bawaan. |
+| `models/spot_model.dart` | `database_helper.dart`, `dice_provider.dart`, `home_screen.dart`, `spots_screen.dart`, `spot_form_modal.dart` | Menjadi tipe data utama objek tempat makan di seluruh lapisan database dan UI. |
 | `models/history_model.dart` | `database_helper.dart`, `dice_provider.dart`, `history_screen.dart` | Menjadi tipe data log riwayat saat tombol *"Gas Ke Sini!"* ditekan dan ditampilkan di Tab 3. |
-| `database/database_helper.dart` | `dice_provider.dart` | Menjalankan seluruh operasi SQLite (`insert`, `query`, `update`, `delete`, dan *reset seed*). |
+| `database/database_helper.dart` | `dice_provider.dart` | Menjalankan seluruh operasi SQLite (`insert`, `query`, `update`, `delete`, dan *initial seeding* saat `onCreate`). |
 | `providers/dice_provider.dart` | `main.dart`, semua file di `screens/`, `spot_form_modal.dart` | Mengelola seluruh *state* aplikasi, logika pengacakan anti-duplikat, dan status *haptic*. |
 | `screens/main_navigation.dart` | `main.dart` | Merender `NavigationBar` di bagian bawah layar dan mengatur perpindahan antar 4 halaman tab. |
 | `screens/home_screen.dart` | `main_navigation.dart` | Dirender sebagai indeks ke-0 pada *Bottom Navigation Bar*. |
 | `screens/spots_screen.dart` | `main_navigation.dart` | Dirender sebagai indeks ke-1 pada *Bottom Navigation Bar*. |
 | `screens/history_screen.dart` | `main_navigation.dart` | Dirender sebagai indeks ke-2 pada *Bottom Navigation Bar*. |
-| `screens/settings_screen.dart` | `main_navigation.dart` | Dirender sebagai indeks ke-3 pada *Bottom Navigation Bar*. |
+| `screens/settings_screen.dart` | `main_navigation.dart` | Dirender sebagai indeks ke-3 pada *Bottom Navigation Bar* (sakelar *haptic* dan info aplikasi). |
 | `widgets/spot_form_modal.dart` | `spots_screen.dart` | Dipanggil melalui `showModalBottomSheet` saat tombol `+` atau kartu tempat diketuk. |
 
 ---
@@ -155,7 +156,7 @@ Setiap fase wajib diselesaikan secara berurutan, diuji menggunakan **Quality Gat
   2. Hapus file tes bawaan yang tidak terpakai (`test/widget_test.dart`) atau sesuaikan agar tidak gagal saat `flutter analyze`.
   3. Tambahkan *dependencies* wajib pada `pubspec.yaml`:
      ```bash
-     flutter pub add sqflite path provider
+     flutter pub add sqflite path provider material_ui
      ```
   4. Buat seluruh struktur folder di dalam `lib/` (`core`, `models`, `database`, `providers`, `screens`, `widgets`) serta buat file `lib/core/app_constants.dart` dan `lib/core/app_theme.dart`.
 * **Quality Gate & Push GitHub:**
@@ -164,7 +165,7 @@ Setiap fase wajib diselesaikan secara berurutan, diuji menggunakan **Quality Gat
   flutter analyze
   git init
   git branch -M main
-  git remote add origin https://github.com/Ivan24wardhana/dinedice.git
+  git remote add origin [https://github.com/Ivan24wardhana/dinedice.git](https://github.com/Ivan24wardhana/dinedice.git)
   git add .
   git commit -m "chore(phase-1): initialize project structure, theme, constants, and dependencies"
   git push -u origin main
@@ -174,7 +175,7 @@ Setiap fase wajib diselesaikan secara berurutan, diuji menggunakan **Quality Gat
 * **Langkah Pengerjaan:**
   1. Aktifkan **Developer Options** pada Vivo T1 (ketuk *Build Number* 7 kali), lalu nyalakan **USB Debugging** dan **Install via USB**. Hubungkan Vivo T1 ke laptop via USB dan pastikan terdeteksi lewat perintah `flutter devices`.
   2. Buat `lib/models/spot_model.dart` dan `lib/models/history_model.dart` dengan prinsip *immutability* (`final` fields, `fromMap`, `toMap`, `copyWith`).
-  3. Buat `lib/database/database_helper.dart` dengan pola *Singleton*, implementasi migrasi `onCreate` (membuat tabel `spots` & `history` + menyuntikkan 6 *seed data* dari `app_constants.dart`), `onUpgrade`, serta seluruh metode CRUD lengkap.
+  3. Buat `lib/database/database_helper.dart` dengan pola *Singleton*, implementasi migrasi `onCreate` (membuat tabel `spots` & `history` + menyuntikkan 6 *seed data* dari `app_constants.dart`), `onUpgrade`, serta metode CRUD (`insert`, `getAll`, `update`, `delete`).
 * **Quality Gate & Push GitHub:**
   ```bash
   dart format .
@@ -187,7 +188,7 @@ Setiap fase wajib diselesaikan secara berurutan, diuji menggunakan **Quality Gat
 ### Fase 3: Pembangunan State Management (`DiceProvider`)
 * **Langkah Pengerjaan:**
   1. Buat `lib/providers/dice_provider.dart` yang mewarisi `ChangeNotifier`.
-  2. Implementasikan fungsi pemuatan data awal (`loadInitialData()`), penambahan/pengubahan/penghapusan `SpotModel`, pencatatan `HistoryModel`, serta *reset seed data*.
+  2. Implementasikan fungsi pemuatan data awal (`loadInitialData()`), penambahan/pengubahan/penghapusan `SpotModel`, serta pencatatan dan pembersihan `HistoryModel`.
   3. Implementasikan algoritma pengacakan `rollDice()` menggunakan `Random().nextInt()` dari `dart:math` dengan logika **anti-duplikat beruntun** (menyimpan `lastPickedId` agar undian ulang tidak memunculkan tempat yang sama dua kali berturut-turut jika opsi tersedia > 1).
 * **Quality Gate & Push GitHub:**
   ```bash
@@ -201,13 +202,13 @@ Setiap fase wajib diselesaikan secara berurutan, diuji menggunakan **Quality Gat
 ### Fase 4: Pembangunan Antarmuka (Bottom Navigation Bar & 4 Layar Utama)
 * **Langkah Pengerjaan:**
   1. Buat `lib/screens/main_navigation.dart` menggunakan `Scaffold` dengan `NavigationBar` (4 tab: *Gacha*, *Tempat*, *Riwayat*, *Pengaturan*) menerapkan palet biru 60/30/10.
-  2. Buat `lib/widgets/spot_form_modal.dart` untuk menangani input tempat baru maupun pembaruan data tempat yang sudah ada.
+  2. Buat `lib/widgets/spot_form_modal.dart` untuk menangani input tempat baru maupun pembaruan data tempat dengan pilihan kategori dan rentang harga (`< 20rb`, `20-50rb`, `> 50rb`).
   3. Buat empat layar utama:
      * `lib/screens/home_screen.dart` (dilengkapi animasi `Timer.periodic` 2 detik dan `HapticFeedback`).
      * `lib/screens/spots_screen.dart` (dilengkapi fitur pencarian dan `Dismissible` swipe-to-delete).
      * `lib/screens/history_screen.dart` (dilengkapi kartu statistik dan daftar kronologis).
-     * `lib/screens/settings_screen.dart` (dilengkapi *switch haptic* dan tombol *reset seed data*).
-  4. Perbarui `lib/main.dart` untuk menyatukan `MultiProvider`, `AppTheme`, dan `MainNavigation`.
+     * `lib/screens/settings_screen.dart` (dilengkapi *switch haptic* dan informasi aplikasi).
+  4. Perbarui `lib/main.dart` untuk menyatukan `ChangeNotifierProvider`, `AppTheme`, dan `MainNavigation`.
 * **Quality Gate & Push GitHub:**
   ```bash
   dart format .
@@ -221,10 +222,10 @@ Setiap fase wajib diselesaikan secara berurutan, diuji menggunakan **Quality Gat
 * **Langkah Pengerjaan:**
   1. Jalankan aplikasi langsung pada HP Vivo T1 melalui terminal VS Code:
      ```bash
-     flutter run
+     flutter run -d 3465438814000GP
      ```
   2. Verifikasi secara langsung seluruh alur berikut di perangkat Vivo T1:
-     * *Seed data* otomatis muncul saat aplikasi pertama kali terbuka.
+     * *Seed data* otomatis muncul saat aplikasi pertama kali terbuka dan file `dinedice.db` terbentuk di memori internal.
      * Filter kategori bekerja akurat saat mengacak tempat.
      * Menambah, mengedit, dan menghapus tempat tersimpan permanen di SQLite meskipun aplikasi ditutup paksa (*force close*) dan dibuka kembali.
      * Tombol *"Gas Ke Sini!"* memperbarui statistik dan daftar di tab *Riwayat*.
@@ -232,7 +233,7 @@ Setiap fase wajib diselesaikan secara berurutan, diuji menggunakan **Quality Gat
   3. Perbarui file `README.md` dengan deskripsi aplikasi, fitur utama, dan panduan instalasi.
 * **Quality Gate & Push GitHub:**
   ```bash
-  dart format .
+  dart format --output=none --set-exit-if-changed .
   flutter analyze
   git add .
   git commit -m "test(phase-5): verify end-to-end persistence on Vivo T1 and update documentation"
