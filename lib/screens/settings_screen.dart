@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../core/app_constants.dart';
 import '../core/app_theme.dart';
 import '../providers/dice_provider.dart';
+import 'categories_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -29,21 +30,67 @@ class SettingsScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16),
                   side: const BorderSide(color: AppTheme.blueOpacity18),
                 ),
-                child: SwitchListTile(
-                  title: const Text(
-                    'Getaran Haptic (Haptic Feedback)',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.deepNavy,
+                child: Column(
+                  children: [
+                    SwitchListTile(
+                      title: const Text(
+                        'Getaran Haptic (Haptic Feedback)',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.deepNavy,
+                        ),
+                      ),
+                      subtitle: const Text(
+                        'Aktifkan getaran fisik saat roda pengacak berputar',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: AppTheme.mutedSlate,
+                        ),
+                      ),
+                      activeThumbColor: AppTheme.primaryBlue,
+                      value: provider.isHapticEnabled,
+                      onChanged: provider.toggleHaptic,
                     ),
-                  ),
-                  subtitle: const Text(
-                    'Aktifkan getaran fisik saat roda pengacak berputar',
-                    style: TextStyle(fontSize: 13, color: AppTheme.mutedSlate),
-                  ),
-                  activeThumbColor: AppTheme.primaryBlue,
-                  value: provider.isHapticEnabled,
-                  onChanged: provider.toggleHaptic,
+                    const Divider(height: 1, color: AppTheme.blueOpacity18),
+                    ListTile(
+                      leading: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: AppTheme.blueOpacity8,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Icon(
+                          Icons.category_rounded,
+                          color: AppTheme.primaryBlue,
+                        ),
+                      ),
+                      title: const Text(
+                        'Kelola Kategori Tempat',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.deepNavy,
+                        ),
+                      ),
+                      subtitle: Text(
+                        '${provider.categories.length} kategori tersimpan',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppTheme.mutedSlate,
+                        ),
+                      ),
+                      trailing: const Icon(
+                        Icons.chevron_right_rounded,
+                        color: AppTheme.mutedSlate,
+                      ),
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const CategoriesScreen(),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 16),
@@ -54,10 +101,22 @@ class SettingsScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: AppTheme.blueOpacity18),
                 ),
-                child: const Column(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    Center(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(18),
+                        child: Image.asset(
+                          'assets/images/logodinedice.png',
+                          width: 80,
+                          height: 80,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    const Text(
                       'Tentang Aplikasi',
                       style: TextStyle(
                         fontSize: 16,
@@ -65,25 +124,25 @@ class SettingsScreen extends StatelessWidget {
                         color: AppTheme.deepNavy,
                       ),
                     ),
-                    SizedBox(height: 12),
-                    _InfoRow(
+                    const SizedBox(height: 12),
+                    const _InfoRow(
                       label: 'Nama Aplikasi',
                       value:
                           '${AppConstants.appName} (${AppConstants.appTagline})',
                     ),
-                    SizedBox(height: 8),
-                    _InfoRow(
+                    const SizedBox(height: 8),
+                    const _InfoRow(
                       label: 'Versi Rilis',
                       value: 'v${AppConstants.appVersion}',
                     ),
-                    SizedBox(height: 8),
-                    _InfoRow(
+                    const SizedBox(height: 8),
+                    const _InfoRow(
                       label: 'Database Lokal',
                       value:
                           '${AppConstants.dbName} (Schema v${AppConstants.dbVersion})',
                     ),
-                    SizedBox(height: 8),
-                    _InfoRow(
+                    const SizedBox(height: 8),
+                    const _InfoRow(
                       label: 'Pengembang',
                       value: 'Ivan Kusuma Wardhana',
                     ),

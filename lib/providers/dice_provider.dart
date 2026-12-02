@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../core/app_constants.dart';
 import '../database/database_helper.dart';
+import '../models/category_model.dart';
 import '../models/history_model.dart';
 import '../models/spot_model.dart';
 
@@ -11,6 +12,7 @@ class DiceProvider extends ChangeNotifier {
   final DatabaseHelper _dbHelper = DatabaseHelper.instance;
   final Random _random = Random();
 
+  List<CategoryModel> _categories = [];
   List<SpotModel> _spots = [];
   List<HistoryModel> _historyList = [];
 
@@ -22,6 +24,11 @@ class DiceProvider extends ChangeNotifier {
   bool _isLoading = false;
 
   // ==================== GETTERS ====================
+
+  List<CategoryModel> get categories => List.unmodifiable(_categories);
+
+  List<String> get categoryNames =>
+      List.unmodifiable(_categories.map((item) => item.name));
 
   List<SpotModel> get spots => List.unmodifiable(_spots);
 
@@ -88,10 +95,89 @@ class DiceProvider extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
+    _categories = await _dbHelper.getAllCategories();
     _spots = await _dbHelper.getAllSpots();
     _historyList = await _dbHelper.getAllHistory();
 
     _isLoading = false;
+    notifyListeners();
+  }
+
+  // ==================== OPERASI CRUD KATEGORI ====================
+
+  Future<String?> addCategory(String rawName) async {
+    final String trimmed = rawName.trim();
+    if (trimmed.isEmpty) {
+      return 'Nama kategori tidak boleh kosong.';
+    }
+    if (trimmed.toLowerCase() == AppConstants.categoryAll.toLowerCase()) {
+      return 'Nama "${AppConstants.categoryAll}" sudah digunakan sistem.';
+    }
+
+    final bool exists = _categories.any(
+      (c) => c.name.toLowerCase() == trimmed.toLowerCase(),
+    );
+    if (exists) {
+      return 'Kategori "$trimmed" sudah ada.';
+    }
+
+    await _dbHelper.insertCategory(CategoryModel(name: trimmed));
+    _categories = await _dbHelper.getAllCategories();
+    notifyListeners();
+    return null;
+  }
+
+  Future<String?> updateCategory(
+    CategoryModel category,
+    String rawNewName,
+  ) async {
+    final String trimmed = rawNewName.trim();
+    if (trimmed.isEmpty) {
+      return 'Nama kategori tidak boleh kosong.';
+    }
+    if (trimmed.toLowerCase() == AppConstants.categoryAll.toLowerCase()) {
+      return 'Nama "${AppConstants.categoryAll}" sudah digunakan sistem.';
+    }
+
+    final bool exists = _categories.any(
+      (c) =>
+          c.id != category.id && c.name.toLowerCase() == trimmed.toLowerCase(),
+    );
+    if (exists) {
+      return 'Kategori "$trimmed" sudah ada.';
+    }
+
+    final String oldName = category.name;
+    await _dbHelper.updateCategory(
+      updatedCategory: category.copyWith(name: trimmed),
+      oldName: oldName,
+    );
+
+    _categories = await _dbHelper.getAllCategories();
+    _spots = await _dbHelper.getAllSpots();
+    _historyList = await _dbHelper.getAllHistory();
+
+    if (_selectedCategory == oldName) {
+      _selectedCategory = trimmed;
+    }
+    if (_currentWinner != null && _currentWinner!.category == oldName) {
+      _currentWinner = _currentWinner!.copyWith(category: trimmed);
+    }
+
+    notifyListeners();
+    return null;
+  }
+
+  Future<void> deleteCategory(CategoryModel category) async {
+    if (category.id == null) return;
+    await _dbHelper.deleteCategory(category.id!);
+    _categories = await _dbHelper.getAllCategories();
+
+    if (_selectedCategory == category.name) {
+      _selectedCategory = AppConstants.categoryAll;
+      _currentWinner = null;
+      _lastPickedId = null;
+    }
     notifyListeners();
   }
 

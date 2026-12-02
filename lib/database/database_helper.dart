@@ -4,6 +4,7 @@ import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../core/app_constants.dart';
+import '../models/category_model.dart';
 import '../models/history_model.dart';
 import '../models/spot_model.dart';
 
@@ -33,6 +34,13 @@ class DatabaseHelper {
 
   FutureOr<void> _onCreate(Database db, int version) async {
     await db.execute('''
+      CREATE TABLE ${AppConstants.tableCategories} (
+        ${AppConstants.colId} INTEGER PRIMARY KEY AUTOINCREMENT,
+        ${AppConstants.colName} TEXT NOT NULL UNIQUE
+      )
+    ''');
+
+    await db.execute('''
       CREATE TABLE ${AppConstants.tableSpots} (
         ${AppConstants.colId} INTEGER PRIMARY KEY AUTOINCREMENT,
         ${AppConstants.colName} TEXT NOT NULL,
@@ -50,20 +58,75 @@ class DatabaseHelper {
         ${AppConstants.colPickedAt} TEXT NOT NULL
       )
     ''');
-
-    await _seedInitialSpots(db);
   }
 
   FutureOr<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
-    // Menangani perubahan struktur tabel pada versi mendatang tanpa menghapus data pengguna.
+    if (oldVersion < 2) {
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS ${AppConstants.tableCategories} (
+          ${AppConstants.colId} INTEGER PRIMARY KEY AUTOINCREMENT,
+          ${AppConstants.colName} TEXT NOT NULL UNIQUE
+        )
+      ''');
+    }
   }
 
-  Future<void> _seedInitialSpots(Database db) async {
-    final Batch batch = db.batch();
-    for (final spotData in AppConstants.initialSeedSpots) {
-      batch.insert(AppConstants.tableSpots, spotData);
-    }
-    await batch.commit(noResult: true);
+  // ==================== OPERASI CRUD CATEGORIES ====================
+
+  Future<int> insertCategory(CategoryModel category) async {
+    final Database db = await database;
+    return db.insert(
+      AppConstants.tableCategories,
+      category.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.abort,
+    );
+  }
+
+  Future<List<CategoryModel>> getAllCategories() async {
+    final Database db = await database;
+    final maps = await db.query(
+      AppConstants.tableCategories,
+      orderBy: '${AppConstants.colId} ASC',
+    );
+    return maps.map((map) => CategoryModel.fromMap(map)).toList();
+  }
+
+  Future<void> updateCategory({
+    required CategoryModel updatedCategory,
+    required String oldName,
+  }) async {
+    final Database db = await database;
+    await db.transaction((txn) async {
+      await txn.update(
+        AppConstants.tableCategories,
+        updatedCategory.toMap(),
+        where: '${AppConstants.colId} = ?',
+        whereArgs: [updatedCategory.id],
+      );
+
+      await txn.update(
+        AppConstants.tableSpots,
+        {AppConstants.colCategory: updatedCategory.name},
+        where: '${AppConstants.colCategory} = ?',
+        whereArgs: [oldName],
+      );
+
+      await txn.update(
+        AppConstants.tableHistory,
+        {AppConstants.colCategory: updatedCategory.name},
+        where: '${AppConstants.colCategory} = ?',
+        whereArgs: [oldName],
+      );
+    });
+  }
+
+  Future<int> deleteCategory(int id) async {
+    final Database db = await database;
+    return db.delete(
+      AppConstants.tableCategories,
+      where: '${AppConstants.colId} = ?',
+      whereArgs: [id],
+    );
   }
 
   // ==================== OPERASI CRUD SPOTS ====================

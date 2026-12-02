@@ -5,65 +5,10 @@ import '../core/app_theme.dart';
 import '../models/spot_model.dart';
 import '../providers/dice_provider.dart';
 import '../widgets/spot_form_modal.dart';
+import 'categories_screen.dart';
 
-class SpotsScreen extends StatefulWidget {
+class SpotsScreen extends StatelessWidget {
   const SpotsScreen({super.key});
-
-  @override
-  State<SpotsScreen> createState() => _SpotsScreenState();
-}
-
-class _SpotsScreenState extends State<SpotsScreen> {
-  final TextEditingController _searchController = TextEditingController();
-  final Set<int> _dismissedIds = <int>{};
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
-
-  IconData _iconForCategory(String category) {
-    switch (category) {
-      case 'Makan Berat':
-        return Icons.rice_bowl_rounded;
-      case 'Kopi & Nongkrong':
-        return Icons.local_cafe_rounded;
-      case 'Mie / Tanggal Tua':
-        return Icons.ramen_dining_rounded;
-      default:
-        return Icons.bakery_dining_rounded;
-    }
-  }
-
-  Future<void> _handleDismiss(DiceProvider provider, SpotModel spot) async {
-    final int? spotId = spot.id;
-    if (spotId == null) return;
-
-    setState(() {
-      _dismissedIds.add(spotId);
-    });
-
-    await provider.deleteSpot(spotId);
-    if (!mounted) return;
-
-    ScaffoldMessenger.of(context).clearSnackBars();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('"${spot.name}" dihapus.'),
-        action: SnackBarAction(
-          label: 'Urungkan',
-          onPressed: () async {
-            await provider.restoreSpot(spot);
-            if (!mounted) return;
-            setState(() {
-              _dismissedIds.remove(spotId);
-            });
-          },
-        ),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -73,84 +18,173 @@ class _SpotsScreenState extends State<SpotsScreen> {
           'Daftar Tempat',
           style: TextStyle(fontWeight: FontWeight.w700),
         ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: AppTheme.primaryBlue,
-        foregroundColor: AppTheme.pureWhite,
-        onPressed: () => SpotFormModal.show(context),
-        child: const Icon(Icons.add_rounded),
+        actions: [
+          TextButton.icon(
+            style: TextButton.styleFrom(foregroundColor: AppTheme.pureWhite),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const CategoriesScreen(),
+                ),
+              );
+            },
+            icon: const Icon(Icons.category_rounded, size: 18),
+            label: const Text(
+              'Kategori',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
       body: Consumer<DiceProvider>(
         builder: (context, provider, _) {
-          final List<SpotModel> visibleSpots = provider.searchedSpots
-              .where((spot) => !_dismissedIds.contains(spot.id))
-              .toList();
+          final List<SpotModel> spots = provider.searchedSpots;
 
           return Column(
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                 child: TextField(
-                  controller: _searchController,
                   onChanged: provider.setSearchQuery,
                   decoration: InputDecoration(
-                    hintText: 'Cari nama tempat atau catatan menu...',
+                    hintText: 'Cari nama tempat, kategori, atau menu...',
                     prefixIcon: const Icon(
                       Icons.search_rounded,
-                      color: AppTheme.mutedSlate,
+                      color: AppTheme.primaryBlue,
                     ),
-                    suffixIcon: provider.searchQuery.isNotEmpty
-                        ? IconButton(
-                            icon: const Icon(Icons.clear_rounded),
-                            onPressed: () {
-                              _searchController.clear();
-                              provider.setSearchQuery('');
-                            },
-                          )
-                        : null,
                     filled: true,
                     fillColor: AppTheme.pureWhite,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(
-                        color: AppTheme.blueOpacity18,
-                      ),
-                    ),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 12),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
                       borderSide: const BorderSide(
                         color: AppTheme.blueOpacity18,
                       ),
                     ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(
+                        color: AppTheme.primaryBlue,
+                        width: 1.5,
+                      ),
+                    ),
                   ),
                 ),
               ),
               Expanded(
-                child: visibleSpots.isEmpty
+                child: provider.spots.isEmpty
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(18),
+                                decoration: const BoxDecoration(
+                                  color: AppTheme.blueOpacity8,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.storefront_outlined,
+                                  size: 40,
+                                  color: AppTheme.primaryBlue,
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              const Text(
+                                'Belum Ada Tempat Makan',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppTheme.deepNavy,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              const Text(
+                                'Mulai dengan membuat kategori terlebih dahulu, lalu tambahkan tempat makan favoritmu sendiri.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: AppTheme.mutedSlate,
+                                ),
+                              ),
+                              const SizedBox(height: 20),
+                              Wrap(
+                                spacing: 10,
+                                runSpacing: 10,
+                                alignment: WrapAlignment.center,
+                                children: [
+                                  OutlinedButton.icon(
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: AppTheme.primaryBlue,
+                                      side: const BorderSide(
+                                        color: AppTheme.primaryBlue,
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 16,
+                                        vertical: 12,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                    ),
+                                    onPressed: () {
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute<void>(
+                                          builder: (_) =>
+                                              const CategoriesScreen(),
+                                        ),
+                                      );
+                                    },
+                                    icon: const Icon(Icons.category_rounded),
+                                    label: const Text('Kelola Kategori'),
+                                  ),
+                                  ElevatedButton.icon(
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: AppTheme.primaryBlue,
+                                      foregroundColor: AppTheme.pureWhite,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 16,
+                                        vertical: 12,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                    ),
+                                    onPressed: () =>
+                                        SpotFormModal.show(context),
+                                    icon: const Icon(Icons.add_rounded),
+                                    label: const Text('Tambah Tempat'),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      )
+                    : spots.isEmpty
                     ? const Center(
                         child: Text(
-                          'Tidak ada tempat makan yang sesuai.',
-                          style: TextStyle(
-                            color: AppTheme.mutedSlate,
-                            fontSize: 15,
-                          ),
+                          'Tempat makan tidak ditemukan.',
+                          style: TextStyle(color: AppTheme.mutedSlate),
                         ),
                       )
                     : ListView.separated(
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
-                        itemCount: visibleSpots.length,
+                        itemCount: spots.length,
                         separatorBuilder: (_, _) => const SizedBox(height: 10),
                         itemBuilder: (context, index) {
-                          final SpotModel spot = visibleSpots[index];
+                          final SpotModel spot = spots[index];
                           return Dismissible(
-                            key: ValueKey<int?>(spot.id),
+                            key: ValueKey(spot.id ?? '${spot.name}_$index'),
                             direction: DismissDirection.endToStart,
-                            onDismissed: (_) => _handleDismiss(provider, spot),
                             background: Container(
                               alignment: Alignment.centerRight,
                               padding: const EdgeInsets.only(right: 20),
                               decoration: BoxDecoration(
-                                color: Colors.red.shade600,
+                                color: Colors.red,
                                 borderRadius: BorderRadius.circular(16),
                               ),
                               child: const Icon(
@@ -158,6 +192,23 @@ class _SpotsScreenState extends State<SpotsScreen> {
                                 color: AppTheme.pureWhite,
                               ),
                             ),
+                            onDismissed: (_) async {
+                              if (spot.id != null) {
+                                await provider.deleteSpot(spot.id!);
+                              }
+                              if (!context.mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text('${spot.name} dihapus'),
+                                  backgroundColor: AppTheme.primaryBlue,
+                                  action: SnackBarAction(
+                                    label: 'Urungkan',
+                                    textColor: AppTheme.pureWhite,
+                                    onPressed: () => provider.restoreSpot(spot),
+                                  ),
+                                ),
+                              );
+                            },
                             child: InkWell(
                               borderRadius: BorderRadius.circular(16),
                               onTap: () => SpotFormModal.show(
@@ -176,17 +227,17 @@ class _SpotsScreenState extends State<SpotsScreen> {
                                 child: Row(
                                   children: [
                                     Container(
-                                      padding: const EdgeInsets.all(12),
+                                      padding: const EdgeInsets.all(10),
                                       decoration: BoxDecoration(
                                         color: AppTheme.blueOpacity8,
                                         borderRadius: BorderRadius.circular(12),
                                       ),
-                                      child: Icon(
-                                        _iconForCategory(spot.category),
+                                      child: const Icon(
+                                        Icons.restaurant_rounded,
                                         color: AppTheme.primaryBlue,
                                       ),
                                     ),
-                                    const SizedBox(width: 14),
+                                    const SizedBox(width: 12),
                                     Expanded(
                                       child: Column(
                                         crossAxisAlignment:
@@ -195,12 +246,12 @@ class _SpotsScreenState extends State<SpotsScreen> {
                                           Text(
                                             spot.name,
                                             style: const TextStyle(
-                                              fontSize: 16,
+                                              fontSize: 15,
                                               fontWeight: FontWeight.w700,
                                               color: AppTheme.deepNavy,
                                             ),
                                           ),
-                                          const SizedBox(height: 2),
+                                          const SizedBox(height: 4),
                                           Text(
                                             spot.category,
                                             style: const TextStyle(
@@ -213,10 +264,10 @@ class _SpotsScreenState extends State<SpotsScreen> {
                                             const SizedBox(height: 4),
                                             Text(
                                               spot.notes,
-                                              maxLines: 1,
+                                              maxLines: 2,
                                               overflow: TextOverflow.ellipsis,
                                               style: const TextStyle(
-                                                fontSize: 13,
+                                                fontSize: 12,
                                                 color: AppTheme.mutedSlate,
                                               ),
                                             ),
@@ -237,7 +288,8 @@ class _SpotsScreenState extends State<SpotsScreen> {
                                       child: Text(
                                         spot.priceTier,
                                         style: const TextStyle(
-                                          fontWeight: FontWeight.w800,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w700,
                                           color: AppTheme.primaryBlue,
                                         ),
                                       ),
@@ -253,6 +305,12 @@ class _SpotsScreenState extends State<SpotsScreen> {
             ],
           );
         },
+      ),
+      floatingActionButton: FloatingActionButton(
+        backgroundColor: AppTheme.primaryBlue,
+        foregroundColor: AppTheme.pureWhite,
+        onPressed: () => SpotFormModal.show(context),
+        child: const Icon(Icons.add_rounded),
       ),
     );
   }

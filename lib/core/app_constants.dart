@@ -8,13 +8,14 @@ class AppConstants {
 
   // Konfigurasi Database SQLite
   static const String dbName = 'dinedice.db';
-  static const int dbVersion = 1;
+  static const int dbVersion = 2;
 
   // Nama Tabel
+  static const String tableCategories = 'categories';
   static const String tableSpots = 'spots';
   static const String tableHistory = 'history';
 
-  // Kolom Tabel Spots
+  // Kolom Umum & Tabel Categories / Spots
   static const String colId = 'id';
   static const String colName = 'name';
   static const String colCategory = 'category';
@@ -25,55 +26,9 @@ class AppConstants {
   static const String colSpotName = 'spot_name';
   static const String colPickedAt = 'picked_at';
 
-  // Daftar Kategori Filter
+  // Label Filter Default
   static const String categoryAll = 'Semua';
-  static const spotCategories = [
-    'Makan Berat',
-    'Kopi & Nongkrong',
-    'Mie / Tanggal Tua',
-    'Camilan',
-  ];
 
-  // Daftar Tingkat Harga
+  // Daftar Rentang Harga
   static const priceTiers = ['< 20rb', '20-50rb', '> 50rb'];
-
-  // Data Awal (Seed Data) saat database pertama kali dibuat
-  static const initialSeedSpots = [
-    {
-      colName: 'Warung Makan Bu Ida',
-      colCategory: 'Makan Berat',
-      colPriceTier: '< 20rb',
-      colNotes: 'Lauk rumahan komplit, porsi mengenyangkan',
-    },
-    {
-      colName: 'Warmindo Power Rangers',
-      colCategory: 'Mie / Tanggal Tua',
-      colPriceTier: '< 20rb',
-      colNotes: 'Magelangan spesial dan es teh jumbo penyelamat akhir bulan',
-    },
-    {
-      colName: 'Toleransi Kopi Banyuraden',
-      colCategory: 'Kopi & Nongkrong',
-      colPriceTier: '20-50rb',
-      colNotes: 'Suasana tenang, cocok buat nugas atau diskusi proyek',
-    },
-    {
-      colName: 'Ayam Geprek Sambal Korek',
-      colCategory: 'Makan Berat',
-      colPriceTier: '< 20rb',
-      colNotes: 'Bisa ambil nasi sepuasnya, level pedas fleksibel',
-    },
-    {
-      colName: 'Burjo Borneo 24 Jam',
-      colCategory: 'Mie / Tanggal Tua',
-      colPriceTier: '< 20rb',
-      colNotes: 'Buka 24 jam, andalan saat lembur ngoding malam',
-    },
-    {
-      colName: 'Kopi Tuku & Roti Bakar',
-      colCategory: 'Camilan',
-      colPriceTier: '20-50rb',
-      colNotes: 'Kopi susu gula aren dan roti bakar cokelat keju',
-    },
-  ];
 }
